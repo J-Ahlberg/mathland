@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧮 MathLand – Klass 2–9</title>
+<style>
+  :root {
+    --bg: #0f0c29;
+    --card: #1a1a3e;
+    --card2: #24244a;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star { position: absolute; border-radius: 50%; background: white; animation: twinkle linear infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.1} 50%{opacity:.8} }
+
+  .container { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 20px; }
+  .header { text-align: center; padding: 20px 0 12px; }
+  .logo {
+    font-size: 2.6rem; font-weight: 900; letter-spacing: -1px;
+    background: linear-gradient(135deg, #a78bfa, #38bdf8, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .tagline { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  /* SCREENS */
+  .screen { display: none; animation: fadeUp .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-title { text-align: center; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+  .section-sub { text-align: center; color: var(--muted); margin-bottom: 24px; font-size: .9rem; }
+
+  /* GRADE SELECTOR */
+  .grade-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  @media(max-width:600px) { .grade-grid { grid-template-columns: repeat(2,1fr); } }
+  .grade-card {
+    background: var(--card); border: 2px solid transparent;
+    border-radius: var(--radius); padding: 18px 12px;
+    cursor: pointer; text-align: center; transition: all .22s;
+  }
+  .grade-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  .grade-card.selected { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+  .grade-emoji { font-size: 2.2rem; margin-bottom: 8px; }
+  .grade-name { font-size: 1.05rem; font-weight: 800; }
+  .grade-age { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  .grade-topics { font-size: .7rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* MODES */
+  .modes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 12px; margin-bottom: 28px; }
+  .mode-card {
+    background: var(--card); border: 2px solid transparent;
+    border-radius: var(--radius); padding: 18px 14px;
+    cursor: pointer; text-align: center; transition: all .22s;
+  }
+  .mode-card:hover { border-color: var(--accent2); transform: translateY(-3px); }
+  .mode-card.sel { border-color: var(--green); background: rgba(16,185,129,.1); }
+  .mode-card.locked { opacity: .35; cursor: not-allowed; }
+  .mode-icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .mode-name { font-size: .95rem; font-weight: 700; }
+  .mode-desc { font-size: .75rem; color: var(--muted); margin-top: 5px; line-height: 1.35; }
+  .mode-lock { font-size: .7rem; color: var(--yellow); margin-top: 4px; }
+
+  .start-btn {
+    display: block; width: 100%; max-width: 300px; margin: 0 auto;
+    background: linear-gradient(135deg, var(--accent), #06b6d4);
+    border: none; border-radius: 40px; padding: 15px 32px;
+    font-size: 1.15rem; font-weight: 800; color: white; cursor: pointer;
+    transition: all .2s; box-shadow: 0 4px 24px rgba(124,58,237,.4);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,58,237,.5); }
+  .back-btn {
+    background: var(--card2); border: 2px solid var(--card2);
+    border-radius: 40px; padding: 8px 18px;
+    cursor: pointer; color: var(--muted); font-size: .88rem;
+    transition: all .2s; margin-bottom: 20px;
+  }
+  .back-btn:hover { border-color: var(--muted); color: var(--text); }
+
+  /* HUD */
+  .game-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border-radius: var(--radius); padding: 12px 18px;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .hud-stat { text-align: center; }
+  .hud-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .hud-val { font-size: 1.4rem; font-weight: 800; }
+  .timer-bar-wrap { background: var(--card2); border-radius: 4px; height: 6px; margin-bottom:12px; overflow: hidden; }
+  .timer-bar { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent2)); border-radius: 4px; transition: width .1s linear; }
+  .timer-bar.urgent { background: linear-gradient(90deg, var(--red), var(--yellow)); }
+
+  /* QUESTION */
+  .question-card {
+    background: var(--card); border-radius: 22px; padding: 28px 28px 20px;
+    text-align: center; margin-bottom: 16px; box-shadow: 0 4px 40px rgba(0,0,0,.3);
+  }
+  .q-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .q-text {
+    font-size: 2.8rem; font-weight: 900; letter-spacing: -1px;
+    background: linear-gradient(135deg, white, #a78bfa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    min-height: 66px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  .q-hint { font-size: .85rem; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+  /* VIZ */
+  .viz-area { margin: 14px 0 6px; min-height: 60px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .dot-grid { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 400px; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; animation: popIn .25s ease backwards; }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .dot.blue{background:#38bdf8} .dot.purple{background:#a78bfa} .dot.green{background:#34d399} .dot.orange{background:#fb923c} .dot.red{background:#f87171}
+
+  /* ANSWERS */
+  .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .ans-btn {
+    background: var(--card2); border: 2px solid transparent;
+    border-radius: var(--radius); padding: 16px 12px;
+    font-size: 1.5rem; font-weight: 800; cursor: pointer; color: var(--text);
+    transition: all .16s;
+  }
+  .ans-btn:hover:not(:disabled) { border-color: var(--accent2); background: rgba(6,182,212,.1); transform: scale(1.02); }
+  .ans-btn.correct { border-color: var(--green)!important; background: rgba(16,185,129,.2)!important; animation: bounce .35s ease; }
+  .ans-btn.wrong { border-color: var(--red)!important; background: rgba(239,68,68,.2)!important; animation: shake .3s ease; }
+  .ans-btn:disabled { cursor: default; }
+  @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .type-input-wrap { display: flex; gap: 10px; margin-top: 6px; }
+  .type-input {
+    flex: 1; background: var(--card2); border: 2px solid var(--card2);
+    border-radius: var(--radius); padding: 16px 18px;
+    font-size: 1.8rem; font-weight: 800; color: var(--text); text-align: center;
+    outline: none; transition: border-color .2s;
+  }
+  .type-input:focus { border-color: var(--accent2); }
+  .type-input.correct { border-color: var(--green); background: rgba(16,185,129,.12); }
+  .type-input.wrong { border-color: var(--red); background: rgba(239,68,68,.12); }
+  .submit-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: var(--radius); padding: 16px 20px;
+    font-size: 1.4rem; cursor: pointer; color: white; transition: all .2s;
+  }
+  .submit-btn:hover { transform: scale(1.04); }
+
+  /* FEEDBACK */
+  .feedback-msg { text-align: center; font-size: 1.2rem; font-weight: 700; min-height: 32px; margin: 8px 0; }
+  .feedback-msg.ok { color: var(--green); animation: fadeIn .25s ease; }
+  .feedback-msg.bad { color: var(--red); animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .streak-display { text-align: center; font-size: .9rem; color: var(--yellow); font-weight: 700; min-height: 24px; }
+
+  /* EXPLAIN */
+  .explain-box {
+    background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25);
+    border-radius: 14px; padding: 14px 18px; margin: 10px 0;
+    font-size: .88rem; color: var(--text); line-height: 1.6; display: none;
+  }
+  .explain-box.show { display: block; animation: fadeIn .3s ease; }
+  .explain-title { font-weight: 700; color: #a78bfa; margin-bottom: 5px; }
+
+  /* Q PROGRESS */
+  .q-progress { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+  .q-dot { width: 18px; height: 7px; border-radius: 3px; background: var(--card2); transition: background .3s; }
+  .q-dot.done { background: var(--green); }
+  .q-dot.wrong-done { background: var(--red); }
+  .q-dot.current { background: var(--accent2); }
+
+  /* RESULT */
+  .result-card {
+    background: var(--card); border-radius: 26px; padding: 36px 28px; text-align: center;
+    box-shadow: 0 8px 60px rgba(0,0,0,.4);
+  }
+  .result-emoji { font-size: 4.5rem; margin-bottom: 12px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+  .result-title { font-size: 1.9rem; font-weight: 900; margin-bottom: 6px; }
+  .result-score { font-size: 3.6rem; font-weight: 900; color: var(--green); }
+  .result-sub { color: var(--muted); margin: 6px 0 24px; }
+  .stars-row { font-size: 1.8rem; margin: 10px 0; }
+  .result-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .result-stat { background: var(--card2); border-radius: 12px; padding: 14px 20px; min-width: 90px; }
+  .result-stat-val { font-size: 1.7rem; font-weight: 800; }
+  .result-stat-label { font-size: .75rem; color: var(--muted); margin-top: 3px; }
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .result-btns button {
+    border-radius: 40px; padding: 13px 26px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; border: none; color: white;
+  }
+  .btn-replay { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .btn-menu { background: var(--card2); border: 2px solid var(--muted)!important; color: var(--muted)!important; }
+  .btn-replay:hover, .btn-menu:hover { transform: translateY(-2px); }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px; top: -10px;
+    border-radius: 2px; pointer-events: none; z-index: 999;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+  /* NUMBER LINE */
+  .nl-wrap { width: 100%; padding: 6px 0; }
+  .nl-track { position: relative; height: 40px; background: var(--card2); border-radius: 8px; overflow: hidden; }
+  .nl-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s cubic-bezier(.34,1.56,.64,1); }
+  .nl-labels { display: flex; justify-content: space-between; margin-top: 5px; font-size: .78rem; color: var(--muted); }
+
+  /* FRACTION PIE */
+  .frac-viz { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .pie-wrap { text-align: center; }
+  .pie-lbl { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+
+  /* ALGEBRA */
+  .algebra-viz { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .alg-box {
+    min-width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 800; border: 2px solid;
+  }
+
+  /* NEGATIVE NUMBER LINE */
+  .neg-nl { width: 100%; position: relative; padding: 10px 0; }
+  .neg-track { height: 36px; background: var(--card2); border-radius: 8px; position: relative; overflow: visible; }
+  .neg-zero { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; background: var(--yellow); }
+  .neg-marker { position: absolute; top: 50%; transform: translate(-50%,-50%); font-size: 1.3rem; transition: left .6s cubic-bezier(.34,1.56,.64,1); }
+  .neg-labels { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+  /* POWER VIZ */
+  .power-grid { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .power-row { display: flex; gap: 4px; }
+
+  @media(max-width:600px) {
+    .q-text { font-size: 2rem; }
+    .ans-btn { font-size: 1.2rem; padding: 13px 8px; }
+    .grade-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="container">
+  <div class="header">
+    <div class="logo">🧮 MathLand</div>
+    <div class="tagline">Matematikäventyret för klass 2–9</div>
+  </div>
+
+  <!-- GRADE SCREEN -->
+  <div class="screen active" id="gradeScreen">
+    <div class="section-title">Välj din klass 🎒</div>
+    <div class="section-sub">Stoff anpassat exakt efter vad ni lär er i skolan</div>
+    <div class="grade-grid" id="gradeGrid"></div>
+  </div>
+
+  <!-- MENU SCREEN -->
+  <div class="screen" id="menuScreen">
+    <button class="back-btn" onclick="showScreen('gradeScreen')">← Byt klass</button>
+    <div id="gradeInfo" style="text-align:center;margin-bottom:20px;"></div>
+    <div class="section-title" style="font-size:1.2rem">Välj spelläge</div>
+    <div class="section-sub">Välj vad du vill träna på</div>
+    <div class="modes-wrap" id="modesWrap"></div>
+    <button class="start-btn" onclick="startGame()">🚀 Starta!</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="screen" id="gameScreen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:6px;">
+      <button class="back-btn" onclick="quitGame()" style="margin:0">✕ Avsluta</button>
+      <div id="modeIndicator" style="font-size:.82rem;color:var(--muted)"></div>
+    </div>
+    <div class="q-progress" id="qProgress"></div>
+    <div class="game-hud">
+      <div class="hud-stat"><div class="hud-label">Poäng</div><div class="hud-val" style="color:var(--green)" id="scoreDisp">0</div></div>
+      <div class="hud-stat"><div class="hud-label">Fråga</div><div class="hud-val" style="color:var(--accent2)" id="qNumDisp">1/10</div></div>
+      <div class="hud-stat"><div class="hud-label">Streak</div><div class="hud-val" style="color:var(--yellow)" id="streakDisp">0</div></div>
+      <div class="hud-stat"><div class="hud-label">Tid</div><div class="hud-val" style="color:#a78bfa" id="timeDisp">—</div></div>
+    </div>
+    <div class="timer-bar-wrap" id="timerBarWrap" style="display:none"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="question-card">
+      <div class="q-label" id="qLabel">Räkna ut:</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-hint" id="qHint"></div>
+      <div class="viz-area" id="vizArea"></div>
+    </div>
+    <div class="explain-box" id="explainBox"><div class="explain-title">💡 Förklaring</div><div id="explainText"></div></div>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+    <div class="streak-display" id="streakShow"></div>
+    <div id="answersArea"></div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="resultScreen">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="stars-row" id="starsRow"></div>
+      <div class="result-title" id="resultTitle">Fantastiskt!</div>
+      <div class="result-score" id="resultScore">100p</div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--green)" id="resCorrect">0</div><div class="result-stat-label">✅ Rätt</div></div>
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--red)" id="resWrong">0</div><div class="result-stat-label">❌ Fel</div></div>
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--yellow)" id="resBestStreak">0</div><div class="result-stat-label">🔥 Bästa serie</div></div>
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--accent2)" id="resTime">0s</div><div class="result-stat-label">⏱ Tid</div></div>
+      </div>
+      <div class="result-btns">
+        <button class="btn-replay" onclick="restartGame()">🔄 Spela igen</button>
+        <button class="btn-menu" onclick="showScreen('menuScreen')">📋 Meny</button>
+        <button class="btn-menu" onclick="showScreen('gradeScreen')">🎒 Byt klass</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== STARS ===== */
+const starsEl = document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s;`;
+  starsEl.appendChild(s);
+}
+
+/* ===== GRADE DATA ===== */
+const GRADES = [
+  {
+    id:2, name:'Klass 2', age:'~8 år', emoji:'🐣', color:'#34d399',
+    topics:'Addition & subtraktion 0–100\nEnkla mönster',
+    modes:['addition','mental']
+  },
+  {
+    id:3, name:'Klass 3', age:'~9 år', emoji:'🌱', color:'#38bdf8',
+    topics:'Räkna till 1000\nMultiplikationstabeller',
+    modes:['addition','multi','division','mixed','mental']
+  },
+  {
+    id:4, name:'Klass 4', age:'~10 år', emoji:'🌿', color:'#a78bfa',
+    topics:'Tal till 10 000\nMult/div, enkla bråk',
+    modes:['addition','multi','division','fraction','mixed','mental']
+  },
+  {
+    id:5, name:'Klass 5', age:'~11 år', emoji:'🌳', color:'#fb923c',
+    topics:'Stora tal, bråk\nDecimaltal, procent',
+    modes:['addition','multi','division','fraction','percent','mixed','mental']
+  },
+  {
+    id:6, name:'Klass 6', age:'~12 år', emoji:'⚡', color:'#f59e0b',
+    topics:'Negativa tal\nProcent, blandade bråk',
+    modes:['addition','multi','division','fraction','percent','negative','mixed','mental']
+  },
+  {
+    id:7, name:'Klass 7', age:'~13 år', emoji:'🔥', color:'#f472b6',
+    topics:'Algebra, ekvationer\nProcentuell förändring',
+    modes:['addition','multi','fraction','percent','negative','algebra','mixed','mental']
+  },
+  {
+    id:8, name:'Klass 8', age:'~14 år', emoji:'🚀', color:'#ef4444',
+    topics:'Potenser, kvadrater\nKomplexa ekvationer',
+    modes:['multi','fraction','percent','negative','algebra','powers','mixed','mental']
+  },
+  {
+    id:9, name:'Klass 9', age:'~15 år', emoji:'🏆', color:'#6366f1',
+    topics:'Rötter, avancerad algebra\nGeometri, statistik',
+    modes:['fraction','percent','negative','algebra','powers','roots','mixed','mental']
+  }
+];
+
+const ALL_MODES = [
+  { id:'addition', name:'➕ Addition & Subtraktion', icon:'➕', desc:'Plus och minus med visualisering' },
+  { id:'multi',    name:'✖ Multiplikation',         icon:'✖️', desc:'Tabeller med prickbilder' },
+  { id:'division', name:'➗ Division',               icon:'➗', desc:'Dela upp med grupper' },
+  { id:'fraction', name:'🍕 Bråk',                  icon:'🍕', desc:'Bråk med pajdiagram' },
+  { id:'percent',  name:'💯 Procent',               icon:'💯', desc:'Procent och rabatter' },
+  { id:'negative', name:'❄️ Negativa tal',          icon:'❄️', desc:'Tal under noll på tallinjen' },
+  { id:'algebra',  name:'🔣 Algebra',               icon:'🔣', desc:'Hitta det okända talet x' },
+  { id:'powers',   name:'⚡ Potenser',              icon:'⚡', desc:'Kvadrater och potenser' },
+  { id:'roots',    name:'√ Rötter',                 icon:'√',  desc:'Kvadratrötter och rötter' },
+  { id:'mixed',    name:'🎲 Blandat',               icon:'🎲', desc:'Blandade uppgifter' },
+  { id:'mental',   name:'⏱ Race mot klockan',       icon:'⏱', desc:'15 sekunder per fråga!' },
+];
+
+/* ===== STATE ===== */
+let currentGrade = null;
+let selectedMode = 'addition';
+let questions = [], currentQ = 0, score = 0, streak = 0, bestStreak = 0;
+let correctCount = 0, wrongCount = 0, gameStartTime = 0;
+let questionTimer = null, questionTimeLeft = 0, answered = false;
+const TOTAL_Q = 10;
+const TIMED_S = 15;
+
+/* ===== UI ===== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='gradeScreen') initGrades();
+}
+
+function initGrades() {
+  const c = document.getElementById('gradeGrid');
+  c.innerHTML = '';
+  GRADES.forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'grade-card' + (currentGrade && currentGrade.id===g.id ? ' selected' : '');
+    el.style.borderColor = currentGrade && currentGrade.id===g.id ? g.color : 'transparent';
+    el.style.setProperty('--gcolor', g.color);
+    el.innerHTML = `
+      <div class="grade-emoji">${g.emoji}</div>
+      <div class="grade-name" style="color:${g.color}">${g.name}</div>
+      <div class="grade-age">${g.age}</div>
+      <div class="grade-topics">${g.topics.replace('\n','<br>')}</div>
+    `;
+    el.onclick = () => { currentGrade = g; selectedMode = g.modes[0]; showScreen('menuScreen'); };
+    c.appendChild(el);
+  });
+}
+
+function initMenu() {
+  const g = currentGrade;
+  document.getElementById('gradeInfo').innerHTML =
+    `<span style="font-size:1.8rem">${g.emoji}</span> <span style="font-size:1.15rem;font-weight:800;color:${g.color}">${g.name}</span> <span style="color:var(--muted);font-size:.9rem">${g.age}</span>`;
+  const wrap = document.getElementById('modesWrap');
+  wrap.innerHTML = '';
+  ALL_MODES.forEach(m => {
+    if(!g.modes.includes(m.id)) return;
+    const el = document.createElement('div');
+    el.className = 'mode-card' + (m.id===selectedMode ? ' sel' : '');
+    el.innerHTML = `<div class="mode-icon">${m.icon}</div><div class="mode-name">${m.name}</div><div class="mode-desc">${m.desc}</div>`;
+    el.onclick = () => {
+      selectedMode = m.id;
+      wrap.querySelectorAll('.mode-card').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+    };
+    wrap.appendChild(el);
+  });
+}
+
+/* ===== HELPERS ===== */
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const gcd = (a,b) => b===0?a:gcd(b,a%b);
+function pick(arr) { return arr[rand(0,arr.length-1)]; }
+
+/* ===== QUESTION GENERATORS ===== */
+function genQuestion(mode, grade) {
+  const g = grade.id;
+  const m = mode==='mixed'||mode==='mental' ? pickMixedMode(grade) : mode;
+  switch(m) {
+    case 'addition':  return genAddSub(g);
+    case 'multi':     return genMulti(g);
+    case 'division':  return genDivision(g);
+    case 'fraction':  return genFraction(g);
+    case 'percent':   return genPercent(g);
+    case 'negative':  return genNegative(g);
+    case 'algebra':   return genAlgebra(g);
+    case 'powers':    return genPowers(g);
+    case 'roots':     return genRoots(g);
+    default:          return genAddSub(g);
+  }
+}
+
+function pickMixedMode(grade) {
+  const ms = grade.modes.filter(m=>m!=='mixed'&&m!=='mental');
+  return pick(ms);
+}
+
+/* Addition & Subtraktion */
+function genAddSub(g) {
+  let max = g<=2?100 : g<=3?1000 : g<=4?10000 : g<=5?100000 : 10000;
+  const useDecimals = g>=5 && Math.random()>.6;
+  if(useDecimals) {
+    const a = parseFloat((rand(1,99)/10).toFixed(1));
+    const b = parseFloat((rand(1,99)/10).toFixed(1));
+    const isAdd = Math.random()>.4;
+    const ans = parseFloat((isAdd ? a+b : Math.max(a,b)-Math.min(a,b)).toFixed(1));
+    return {
+      q: isAdd ? `${Math.max(a,b)} + ${Math.min(a,b)}` : `${Math.max(a,b)} − ${Math.min(a,b)}`,
+      ans, type:'add',
+      viz:{type:'numberline', val:ans, min:0, max:parseFloat((Math.max(a,b)+b).toFixed(1))},
+      explain: `Decimaltal räknas precis som heltal – en decimal i taget. Svar: ${ans}`,
+      hint: 'Tänk decimaler som kronor och ören'
+    };
+  }
+  const a = rand(Math.floor(max*.2), max);
+  const b = rand(1, a);
+  const isAdd = Math.random()>.4;
+  const ans = isAdd ? a+b : a-b;
+  return {
+    q: isAdd ? `${a} + ${b}` : `${a} − ${b}`,
+    ans, type:'add',
+    viz: a+b<=60 ? {type:'blocks', a: isAdd?a:ans, b: isAdd?b:b, subtract:!isAdd}
+                 : {type:'numberline', val:ans, min:0, max:a+(isAdd?b:0)},
+    explain: isAdd
+      ? `${a} + ${b} = ${ans}. Lägg ihop de båda talen.`
+      : `${a} − ${b} = ${ans}. Ta bort ${b} från ${a}.`,
+    hint: isAdd ? 'Lägg ihop!' : 'Ta bort!'
+  };
+}
+
+/* Multiplikation */
+function genMulti(g) {
+  const maxFactor = g<=2?5 : g<=3?10 : g<=5?12 : 15;
+  const a = rand(2, maxFactor);
+  const b = rand(2, maxFactor);
+  return {
+    q: `${a} × ${b}`,
+    ans: a*b, type:'multi',
+    viz: a*b<=64 ? {type:'dots', rows:a, cols:b} : {type:'powerGrid', base:a, exp:b, limited:true},
+    explain: `${a} × ${b} = ${a*b}\n${a} rader med ${b} prickar i varje = ${a*b} totalt.`,
+    hint: `${a} grupper med ${b} i varje`
+  };
+}
+
+/* Division */
+function genDivision(g) {
+  const maxD = g<=3?10 : g<=5?12 : 15;
+  const b = rand(2, maxD);
+  const ans = rand(1, maxD);
+  const a = b*ans;
+  return {
+    q: `${a} ÷ ${b}`,
+    ans, type:'div',
+    viz: {type:'groups', total:a, groups:b, perGroup:ans},
+    explain: `${a} ÷ ${b} = ${ans}\nDela upp ${a} saker i ${b} lika stora grupper → ${ans} i varje.`,
+    hint: `Hur många i varje grupp?`
+  };
+}
+
+/* Bråk */
+function genFraction(g) {
+  const simpleD = [2,4];
+  const midD = [2,3,4,5,8,10];
+  const advD = [2,3,4,5,6,7,8,9,10,12];
+  const dens = g<=4 ? simpleD : g<=6 ? midD : advD;
+
+  if(g>=6 && Math.random()>.5) {
+    // Bråk + bråk
+    const d1 = pick(dens), d2 = pick(dens);
+    const n1 = rand(1,d1-1), n2 = rand(1,d2-1);
+    const resN = n1*d2 + n2*d1, resD = d1*d2;
+    const g2 = gcd(resN,resD);
+    const rN = resN/g2, rD = resD/g2;
+    const mixed = rN>=rD ? `${Math.floor(rN/rD)} ${rN%rD!==0?`${rN%rD}/${rD}`:''}`.trim() : `${rN}/${rD}`;
+    return {
+      q: `${n1}/${d1} + ${n2}/${d2} = ?`,
+      ans: `${rN}/${rD}`, isText:true, type:'frac',
+      viz:{type:'fraction', n:n1, d:d1, n2, d2},
+      explain: `Gör om till gemensam nämnare: ${n1}×${d2}+${n2}×${d1} / ${d1}×${d2} = ${resN}/${resD} = ${rN}/${rD}`,
+      hint:'Gör nämnarna lika!'
+    };
+  }
+  if(g>=5 && Math.random()>.4) {
+    // Bråk × tal
+    const d = pick(dens), n = rand(1,d-1);
+    const whole = pick([10,20,30,40,50,60,100]);
+    const ans = Math.round(n/d*whole);
+    return {
+      q: `${n}/${d} av ${whole} = ?`,
+      ans, type:'frac',
+      viz:{type:'fraction', n, d},
+      explain: `${n}/${d} av ${whole}: Dela ${whole} med ${d}, multiplicera med ${n}.\n${whole}÷${d}=${whole/d}, ×${n}=${ans}`,
+      hint:`Dela med nämnaren, multiplicera med täljaren`
+    };
+  }
+  const d = pick(dens), n = rand(1,d-1);
+  const whole = pick([10,20,40,50,100]);
+  const ans = Math.round(n/d*whole);
+  return {
+    q: `${n}/${d} × ${whole} = ?`,
+    ans, type:'frac',
+    viz:{type:'fraction',n,d},
+    explain:`${n}/${d} × ${whole} = ${ans}. Ta ${whole}÷${d}=${whole/d}, multiplicera med ${n}.`,
+    hint:`Dela med ${d}, ta ${n} delar`
+  };
+}
+
+/* Procent */
+function genPercent(g) {
+  if(g>=7 && Math.random()>.5) {
+    // Procentuell förändring
+    const orig = pick([50,100,120,150,200,250,400,500]);
+    const p = pick([5,10,15,20,25,30,50]);
+    const isInc = Math.random()>.4;
+    const ans = isInc ? orig + Math.round(orig*p/100) : orig - Math.round(orig*p/100);
+    return {
+      q: `${orig} kr ${isInc?'ökar':'minskar'} med ${p}%`,
+      ans, type:'percent',
+      viz:{type:'percent', p: isInc?100+p:100-p, v:orig, ans, label:`${isInc?'+':'−'}${p}%`},
+      explain:`${p}% av ${orig} = ${Math.round(orig*p/100)} kr. ${isInc?`${orig}+${Math.round(orig*p/100)}`:`${orig}−${Math.round(orig*p/100)}`} = ${ans} kr`,
+      hint:`Beräkna ${p}% av ${orig}, sedan ${isInc?'addera':'subtrahera'}`
+    };
+  }
+  const percents = g<=5?[10,25,50]:[5,10,15,20,25,30,50,75];
+  const vals = g<=5?[20,40,60,80,100,200]:[120,150,200,240,300,400,500,800,1000];
+  const p = pick(percents), v = pick(vals);
+  const ans = Math.round(p/100*v);
+  return {
+    q:`${p}% av ${v} = ?`,
+    ans, type:'percent',
+    viz:{type:'percent',p,v,ans,label:`${p}%`},
+    explain:`${p}% = ${p}/100. ${v} × ${p}/100 = ${ans}`,
+    hint: p===10?`Dela med 10!` : p===50?`Dela med 2!` : p===25?`Dela med 4!` : `${p}/100 × ${v}`
+  };
+}
+
+/* Negativa tal */
+function genNegative(g) {
+  if(g>=8 && Math.random()>.5) {
+    // Mult med negativa
+    const a = rand(1,8) * (Math.random()>.5?-1:1);
+    const b = rand(1,8) * (Math.random()>.5?-1:1);
+    return {
+      q:`(${a}) × (${b}) = ?`,
+      ans:a*b, type:'neg',
+      viz:{type:'negLine', val:a*b, min:-50, max:50},
+      explain:`Två negativa = positivt. En negativ = negativt.\n${a} × ${b} = ${a*b}`,
+      hint: a<0&&b<0?'Minus × minus = plus!' : 'Minus × plus = minus!'
+    };
+  }
+  const a = rand(-20,20), b = rand(-15,15);
+  const isAdd = Math.random()>.4;
+  const ans = isAdd ? a+b : a-b;
+  const range = Math.max(Math.abs(a),Math.abs(ans),20);
+  return {
+    q: isAdd ? `${a} + (${b}) = ?` : `${a} − (${b}) = ?`,
+    ans, type:'neg',
+    viz:{type:'negLine', val:ans, min:-range, max:range},
+    explain: isAdd
+      ? `${a} + ${b}: Flytta ${Math.abs(b)} steg ${b>=0?'höger':'vänster'} från ${a} → ${ans}`
+      : `${a} − (${b}): Subtraktion med negativt = addition → ${a} + ${-b} = ${ans}`,
+    hint: isAdd ? `Flytta ${Math.abs(b)} steg` : `−(${b}) = +(${-b})`
+  };
+}
+
+/* Algebra */
+function genAlgebra(g) {
+  if(g>=8 && Math.random()>.4) {
+    // ax + b = c
+    const a = rand(2,5), x = rand(1,10), b = rand(1,20);
+    const c = a*x+b;
+    return {
+      q:`${a}x + ${b} = ${c}\nx = ?`,
+      ans:x, type:'alg',
+      viz:{type:'algebra', a, b, c, x},
+      explain:`Subtrahera ${b} från båda sidor: ${a}x = ${c-b}\nDela med ${a}: x = ${x}`,
+      hint:`Flytta konstanten, dela med koefficienten`
+    };
+  }
+  if(Math.random()>.5) {
+    // x + a = b
+    const a = rand(1, g<=7?20:50), x = rand(1, g<=7?30:100);
+    const b = a+x;
+    return {
+      q:`x + ${a} = ${b}\nx = ?`,
+      ans:x, type:'alg',
+      viz:{type:'algebra', simple:true, a, b, x},
+      explain:`Subtrahera ${a} från båda sidor: x = ${b} − ${a} = ${x}`,
+      hint:`Vad plus ${a} är ${b}?`
+    };
+  }
+  // a × x = b
+  const a = rand(2,12), x = rand(1,12);
+  return {
+    q:`${a} × x = ${a*x}\nx = ?`,
+    ans:x, type:'alg',
+    viz:{type:'algebra', simple:true, a, b:a*x, x, mult:true},
+    explain:`Dela båda sidor med ${a}: x = ${a*x} ÷ ${a} = ${x}`,
+    hint:`${a} gånger vad är ${a*x}?`
+  };
+}
+
+/* Potenser */
+function genPowers(g) {
+  if(g>=9 && Math.random()>.4) {
+    // a^b / a^c = a^(b-c)
+    const base = rand(2,5), e1 = rand(3,6), e2 = rand(1,e1-1);
+    return {
+      q:`${base}^${e1} ÷ ${base}^${e2} = ${base}^?`,
+      ans: e1-e2, type:'power',
+      viz:{type:'powerGrid', base, exp:e1, limited:true},
+      explain:`Vid division av potenser med samma bas subtraherar vi exponenterna: ${e1}−${e2}=${e1-e2}`,
+      hint:`Potensregeln: a^m ÷ a^n = a^(m-n)`
+    };
+  }
+  if(Math.random()>.5) {
+    const base = rand(2,10), exp = rand(2,3);
+    const ans = Math.pow(base,exp);
+    return {
+      q:`${base}^${exp} = ?`,
+      ans, type:'power',
+      viz:{type:'powerGrid', base, exp, limited: base*exp<=36},
+      explain:`${base}^${exp} = ${Array(exp).fill(base).join(' × ')} = ${ans}`,
+      hint:`Multiplicera ${base} med sig självt ${exp} gånger`
+    };
+  }
+  const base = rand(2,8), exp = 2;
+  return {
+    q:`${base}² = ?`,
+    ans: base*base, type:'power',
+    viz:{type:'powerGrid', base, exp:2, limited:true},
+    explain:`${base}² = ${base} × ${base} = ${base*base}\nKvadrat = basen gånger sig själv.`,
+    hint:`${base} × ${base} = ?`
+  };
+}
+
+/* Rötter */
+function genRoots(g) {
+  if(g>=9 && Math.random()>.4) {
+    // Förenkling av rötter
+    const perfectSq = [4,9,16,25,36,49,64,81,100,121,144];
+    const s = pick(perfectSq);
+    return {
+      q:`√${s} = ?`,
+      ans: Math.sqrt(s), type:'root',
+      viz:{type:'powerGrid', base:Math.sqrt(s), exp:2, limited:true},
+      explain:`√${s} = ${Math.sqrt(s)} eftersom ${Math.sqrt(s)} × ${Math.sqrt(s)} = ${s}`,
+      hint:`Vilket tal × sig självt = ${s}?`
+    };
+  }
+  const perfectSq = [4,9,16,25,36,49,64,81,100];
+  const s = pick(perfectSq);
+  return {
+    q:`√${s} = ?`,
+    ans: Math.sqrt(s), type:'root',
+    viz:{type:'powerGrid', base:Math.sqrt(s), exp:2, limited:true},
+    explain:`√${s} = ${Math.sqrt(s)}\nEftersom ${Math.sqrt(s)}² = ${Math.sqrt(s)} × ${Math.sqrt(s)} = ${s}`,
+    hint:`Tänk: vilket tal i kvadrat = ${s}?`
+  };
+}
+
+/* ===== WRONG ANSWERS ===== */
+function genWrong(correct, type, isText) {
+  if(isText) {
+    // generate 3 plausible fraction wrongs
+    const [n,d] = correct.split('/').map(Number);
+    const wrongs = new Set();
+    const tries = [[n+1,d],[n-1,d],[n,d+1],[n,d-1],[n+1,d+1],[n*2,d*2],[n,d*2]];
+    for(const [wn,wd] of tries) {
+      if(wn>0&&wd>0) { const w=`${wn}/${wd}`; if(w!==correct) wrongs.add(w); if(wrongs.size===3) break; }
+    }
+    while(wrongs.size<3) wrongs.add(`${n+rand(2,5)}/${d+rand(1,3)}`);
+    return shuffle([correct,...wrongs]).slice(0,4);
+  }
+  const c = Number(correct);
+  const offsets = type==='multi'||type==='power'
+    ? [c-c*.1, c+c*.1, c-1, c+1, c-c*.2, c+c*.2, c-2, c+2]
+    : [-c*.1, c*.1, -3,-2,-1,1,2,3,5,-5,10,-10];
+  const wrongs = new Set();
+  for(const off of shuffle(offsets)) {
+    const w = Math.round(c + off);
+    if(w!==c && !wrongs.has(w)) { wrongs.add(w); if(wrongs.size===3) break; }
+  }
+  while(wrongs.size<3) {
+    const w=c+pick([-1,1])*rand(1,Math.max(2,Math.abs(Math.round(c*.15))||1));
+    if(w!==c) wrongs.add(w);
+  }
+  return shuffle([c,...wrongs]).slice(0,4);
+}
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-.5); }
+
+/* ===== VISUALIZATIONS ===== */
+const COLORS=['blue','purple','green','orange','red'];
+function renderViz(viz) {
+  const area = document.getElementById('vizArea');
+  area.innerHTML='';
+  if(!viz) return;
+
+  if(viz.type==='dots') {
+    const g=document.createElement('div'); g.className='dot-grid';
+    const delay = viz.rows*viz.cols>36?0:25;
+    for(let r=0;r<viz.rows;r++) for(let c=0;c<viz.cols;c++) {
+      const d=document.createElement('div');
+      d.className=`dot ${COLORS[r%5]}`;
+      d.style.animationDelay=`${(r*viz.cols+c)*delay}ms`;
+      g.appendChild(d);
+    }
+    area.appendChild(g);
+  }
+
+  else if(viz.type==='blocks') {
+    const wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;justify-content:center;';
+    const total=Math.min((viz.a||0)+(viz.b||0), 60);
+    const aCount=Math.min(viz.a||0,60), bCount=Math.min(viz.b||0,60-aCount);
+    for(let i=0;i<aCount;i++){
+      const b=document.createElement('div');
+      b.className='block';
+      b.style.cssText=`width:16px;height:24px;border-radius:4px;background:#a78bfa;animation:growUp .3s ease backwards;animation-delay:${i*15}ms;transform-origin:bottom;`;
+      wrap.appendChild(b);
+    }
+    for(let i=0;i<bCount;i++){
+      const b=document.createElement('div');
+      b.className='block';
+      b.style.cssText=`width:16px;height:24px;border-radius:4px;background:#34d399;animation:growUp .3s ease backwards;animation-delay:${(aCount+i)*15}ms;transform-origin:bottom;`;
+      wrap.appendChild(b);
+    }
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='groups') {
+    const wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
+    const gShow=Math.min(viz.groups,8), pShow=Math.min(viz.perGroup,8);
+    for(let gr=0;gr<gShow;gr++){
+      const gel=document.createElement('div');
+      gel.style.cssText='background:rgba(124,58,237,.12);border:1.5px solid rgba(124,58,237,.3);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;';
+      for(let i=0;i<pShow;i++){
+        const d=document.createElement('div');
+        d.className=`dot ${COLORS[gr%5]}`;
+        d.style.animationDelay=`${(gr*pShow+i)*20}ms`;
+        gel.appendChild(d);
+      }
+      wrap.appendChild(gel);
+    }
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='numberline') {
+    const wrap=document.createElement('div'); wrap.className='nl-wrap';
+    const pct=Math.max(0,Math.min(100,viz.val/viz.max*100));
+    wrap.innerHTML=`
+      <div class="nl-track"><div class="nl-fill" style="width:${pct}%"></div></div>
+      <div class="nl-labels"><span>0</span><span style="color:var(--accent2);font-weight:700">${viz.val}</span><span>${viz.max}</span></div>
+    `;
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='negLine') {
+    const wrap=document.createElement('div'); wrap.className='neg-nl';
+    const range=viz.max-viz.min;
+    const pct=((viz.val-viz.min)/range)*100;
+    const zeroPct=((-viz.min)/range)*100;
+    wrap.innerHTML=`
+      <div class="neg-track">
+        <div class="neg-zero" style="left:${zeroPct}%"></div>
+        <div class="neg-marker" style="left:${pct}%">📍</div>
+      </div>
+      <div class="neg-labels"><span>${viz.min}</span><span style="color:var(--yellow)">0</span><span>${viz.max}</span></div>
+    `;
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='fraction') {
+    const pieSVG=(n,d,col)=>{
+      const sz=88,cx=44,cy=44,r2=40;
+      const slice=360/d; let paths='';
+      for(let i=0;i<d;i++){
+        const filled=i<n, s=i*slice, e=s+slice;
+        const x1=cx+r2*Math.cos(Math.PI*(s-90)/180), y1=cy+r2*Math.sin(Math.PI*(s-90)/180);
+        const x2=cx+r2*Math.cos(Math.PI*(e-90)/180), y2=cy+r2*Math.sin(Math.PI*(e-90)/180);
+        const large=slice>180?1:0;
+        paths+=`<path d="M${cx},${cy} L${x1},${y1} A${r2},${r2} 0 ${large} 1 ${x2},${y2} Z" fill="${filled?col:'#2a2a5a'}" stroke="#1a1a3e" stroke-width="1.5"/>`;
+      }
+      return `<svg width="${sz}" height="${sz}">${paths}</svg>`;
+    };
+    const wrap=document.createElement('div'); wrap.className='frac-viz';
+    const p1=document.createElement('div'); p1.className='pie-wrap';
+    p1.innerHTML=pieSVG(viz.n,viz.d,'#a78bfa')+`<div class="pie-lbl">${viz.n}/${viz.d}</div>`;
+    wrap.appendChild(p1);
+    if(viz.n2!==undefined){
+      wrap.insertAdjacentHTML('beforeend','<div style="font-size:1.4rem;font-weight:800">+</div>');
+      const p2=document.createElement('div'); p2.className='pie-wrap';
+      p2.innerHTML=pieSVG(viz.n2,viz.d2,'#38bdf8')+`<div class="pie-lbl">${viz.n2}/${viz.d2}</div>`;
+      wrap.appendChild(p2);
+    }
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='percent') {
+    const wrap=document.createElement('div'); wrap.style.cssText='width:100%';
+    const pct=Math.min(viz.p,100);
+    const col=viz.p>100?'linear-gradient(90deg,#a78bfa,#ef4444)':'linear-gradient(90deg,var(--accent),var(--accent2))';
+    wrap.innerHTML=`
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:.8rem;color:var(--muted)">
+        <span>0</span><span style="color:var(--accent2);font-weight:700">${viz.label||viz.p+'%'} → ${viz.ans}</span><span>${viz.v}</span>
+      </div>
+      <div style="background:var(--card2);border-radius:8px;height:30px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${col};border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:.75rem;font-weight:700;min-width:30px;transition:width .8s cubic-bezier(.34,1.56,.64,1)">${viz.p}%</div>
+      </div>
+    `;
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='algebra') {
+    const wrap=document.createElement('div'); wrap.className='algebra-viz';
+    if(viz.simple) {
+      if(viz.mult) {
+        wrap.innerHTML=`
+          <div class="alg-box" style="color:#a78bfa;border-color:#a78bfa;width:52px">${viz.a}</div>
+          <div style="font-size:1.3rem">×</div>
+          <div class="alg-box" style="color:#f59e0b;border-color:#f59e0b;background:rgba(245,158,11,.1);font-size:1rem">x=?</div>
+          <div style="font-size:1.3rem">=</div>
+          <div class="alg-box" style="color:#34d399;border-color:#34d399;width:52px">${viz.b}</div>
+        `;
+      } else {
+        wrap.innerHTML=`
+          <div class="alg-box" style="color:#f59e0b;border-color:#f59e0b;background:rgba(245,158,11,.1);font-size:1rem">x=?</div>
+          <div style="font-size:1.3rem">+</div>
+          <div class="alg-box" style="color:#a78bfa;border-color:#a78bfa;width:52px">${viz.a}</div>
+          <div style="font-size:1.3rem">=</div>
+          <div class="alg-box" style="color:#34d399;border-color:#34d399;width:52px">${viz.b}</div>
+        `;
+      }
+    } else {
+      wrap.innerHTML=`
+        <div class="alg-box" style="color:#a78bfa;border-color:#a78bfa;width:52px">${viz.a}</div>
+        <div style="font-size:1.1rem">×</div>
+        <div class="alg-box" style="color:#f59e0b;border-color:#f59e0b;background:rgba(245,158,11,.1);font-size:.9rem">x=?</div>
+        <div style="font-size:1.1rem">+</div>
+        <div class="alg-box" style="color:#38bdf8;border-color:#38bdf8;width:52px">${viz.b}</div>
+        <div style="font-size:1.1rem">=</div>
+        <div class="alg-box" style="color:#34d399;border-color:#34d399;width:52px">${viz.c}</div>
+      `;
+    }
+    area.appendChild(wrap);
+  }
+
+  else if(viz.type==='powerGrid') {
+    if(!viz.limited || viz.base*viz.exp>64) {
+      // Just show the expression
+      const el=document.createElement('div');
+      el.style.cssText='font-size:1.1rem;color:var(--muted)';
+      el.textContent=`${viz.base} × ${viz.base}${ viz.exp>2 ? ` × ... (${viz.exp}ggr)` : '' } = ?`;
+      area.appendChild(el);
+      return;
+    }
+    const wrap=document.createElement('div'); wrap.className='power-grid';
+    for(let r=0;r<viz.exp;r++){
+      const row=document.createElement('div'); row.className='power-row';
+      for(let c=0;c<viz.base;c++){
+        const d=document.createElement('div');
+        d.className=`dot ${COLORS[r%5]}`;
+        d.style.animationDelay=`${(r*viz.base+c)*20}ms`;
+        row.appendChild(d);
+      }
+      wrap.appendChild(row);
+    }
+    area.appendChild(wrap);
+  }
+}
+
+/* ===== GAME FLOW ===== */
+function startGame() {
+  questions = Array.from({length:TOTAL_Q}, () => genQuestion(selectedMode, currentGrade));
+  currentQ=0; score=0; streak=0; bestStreak=0; correctCount=0; wrongCount=0;
+  gameStartTime=Date.now();
+  showScreen('gameScreen');
+  document.getElementById('modeIndicator').textContent =
+    (ALL_MODES.find(m=>m.id===selectedMode)?.name||'') + ' · ' + currentGrade.name;
+  renderQ();
+}
+
+function renderQ() {
+  if(currentQ>=TOTAL_Q){ endGame(); return; }
+  answered=false;
+  const q=questions[currentQ];
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qHint').textContent = q.hint || '';
+  document.getElementById('qNumDisp').textContent = `${currentQ+1}/${TOTAL_Q}`;
+  document.getElementById('scoreDisp').textContent = score;
+  document.getElementById('streakDisp').textContent = streak+(streak>=3?' 🔥':'');
+  document.getElementById('feedbackMsg').textContent='';
+  document.getElementById('feedbackMsg').className='feedback-msg';
+  document.getElementById('streakShow').textContent='';
+  document.getElementById('explainBox').className='explain-box';
+
+  // Progress
+  const pg=document.getElementById('qProgress'); pg.innerHTML='';
+  for(let i=0;i<TOTAL_Q;i++){
+    const d=document.createElement('div');
+    d.className='q-dot'+(i<currentQ?(questions[i]._ok?' done':' wrong-done'):i===currentQ?' current':'');
+    pg.appendChild(d);
+  }
+
+  renderViz(q.viz);
+
+  // Answers
+  const area=document.getElementById('answersArea'); area.innerHTML='';
+  if(q.isText) {
+    const opts=genWrong(q.ans, q.type, true);
+    const grid=document.createElement('div'); grid.className='answers-grid';
+    opts.forEach(opt=>{
+      const btn=document.createElement('button'); btn.className='ans-btn';
+      btn.textContent=opt; btn.onclick=()=>checkAns(opt, btn, grid);
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  } else {
+    const opts=genWrong(q.ans, q.type, false);
+    const grid=document.createElement('div'); grid.className='answers-grid';
+    opts.forEach(opt=>{
+      const btn=document.createElement('button'); btn.className='ans-btn';
+      btn.textContent=opt; btn.onclick=()=>checkAns(opt, btn, grid);
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  }
+
+  if(selectedMode==='mental') startTimer(); else stopTimer();
+}
+
+function checkAns(val, btn, grid) {
+  if(answered) return;
+  answered=true; stopTimer();
+  const q=questions[currentQ];
+  const ok = String(val)===String(q.ans);
+  btn.classList.add(ok?'correct':'wrong');
+  grid.querySelectorAll('button').forEach(b=>{
+    b.disabled=true;
+    if(String(b.textContent)===String(q.ans)) b.classList.add('correct');
+  });
+  handleResult(ok, q);
+}
+
+function handleResult(ok, q) {
+  q._ok=ok;
+  const fb=document.getElementById('feedbackMsg');
+  const ss=document.getElementById('streakShow');
+  if(ok){
+    correctCount++;
+    const pts=selectedMode==='mental'?Math.max(10,questionTimeLeft*7):10+(streak>=3?streak*2:0);
+    score+=pts; streak++; if(streak>bestStreak) bestStreak=streak;
+    fb.className='feedback-msg ok';
+    fb.textContent=pick(['🎉 Rätt!','✅ Korrekt!','🌟 Bra!','🚀 Perfekt!','💪 Toppen!'])+(selectedMode==='mental'?` +${pts}p`:'');
+    if(streak>=3) ss.textContent=`🔥 ${streak} rätt i rad!${streak>=5?' Oslagbar!':''}`;
+    if(streak>=5) spawnConfetti();
+  } else {
+    wrongCount++; streak=0;
+    fb.className='feedback-msg bad';
+    fb.textContent=`❌ Fel! Rätt svar: ${q.ans}`;
+  }
+  document.getElementById('scoreDisp').textContent=score;
+  document.getElementById('streakDisp').textContent=streak+(streak>=3?' 🔥':'');
+  // Show explanation
+  if(q.explain){
+    document.getElementById('explainText').textContent=q.explain;
+    document.getElementById('explainBox').className='explain-box show';
+  }
+  setTimeout(()=>{ currentQ++; renderQ(); }, 2300);
+}
+
+/* TIMER */
+function startTimer(){
+  stopTimer(); questionTimeLeft=TIMED_S;
+  const bw=document.getElementById('timerBarWrap'), bar=document.getElementById('timerBar'), td=document.getElementById('timeDisp');
+  bw.style.display='block'; bar.style.width='100%'; bar.className='timer-bar'; td.textContent=TIMED_S+'s';
+  questionTimer=setInterval(()=>{
+    questionTimeLeft--;
+    td.textContent=questionTimeLeft+'s';
+    const pct=questionTimeLeft/TIMED_S*100;
+    bar.style.width=pct+'%';
+    if(pct<30) bar.className='timer-bar urgent';
+    if(questionTimeLeft<=0){ stopTimer(); if(!answered) timeOut(); }
+  },1000);
+}
+function stopTimer(){ clearInterval(questionTimer); questionTimer=null; document.getElementById('timerBarWrap').style.display='none'; }
+function timeOut(){
+  answered=true; wrongCount++; streak=0;
+  questions[currentQ]._ok=false;
+  document.getElementById('feedbackMsg').className='feedback-msg bad';
+  document.getElementById('feedbackMsg').textContent=`⏰ Tiden är ute! Svar: ${questions[currentQ].ans}`;
+  document.getElementById('scoreDisp').textContent=score;
+  setTimeout(()=>{ currentQ++; renderQ(); },2100);
+}
+
+function endGame(){
+  stopTimer();
+  const elapsed=Math.round((Date.now()-gameStartTime)/1000);
+  const pct=Math.round(correctCount/TOTAL_Q*100);
+  showScreen('resultScreen');
+  const emojis=['😢','😕','🙂','😊','🌟','🏆'];
+  document.getElementById('resultEmoji').textContent=emojis[Math.min(5,Math.floor(pct/20))];
+  const titles=['Fortsätt kämpa!','Bra försök!','Bra jobbat!','Riktigt bra!','Fantastiskt!','Mästare! 🏆'];
+  document.getElementById('resultTitle').textContent=titles[Math.min(5,Math.floor(pct/20))];
+  document.getElementById('resultScore').textContent=score+'p';
+  const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  document.getElementById('starsRow').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('resultSub').textContent=`${pct}% rätt (${correctCount}/${TOTAL_Q} frågor)`;
+  document.getElementById('resCorrect').textContent=correctCount;
+  document.getElementById('resWrong').textContent=wrongCount;
+  document.getElementById('resBestStreak').textContent=bestStreak;
+  document.getElementById('resTime').textContent=elapsed+'s';
+  if(pct>=70) spawnConfetti(pct>=90?50:25);
+}
+
+function restartGame(){ startGame(); }
+function quitGame(){ stopTimer(); showScreen('menuScreen'); }
+
+/* CONFETTI */
+function spawnConfetti(n=20){
+  const cols=['#a78bfa','#38bdf8','#34d399','#fb923c','#f59e0b','#f472b6'];
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div'); el.className='confetti-piece';
+    const dur=1+Math.random()*1.5;
+    el.style.cssText=`left:${rand(5,95)}%;background:${pick(cols)};animation-duration:${dur}s;animation-delay:${Math.random()*.4}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),(dur+1)*1000);
+  }
+}
+
+/* BOOT */
+const style2=document.createElement('style');
+style2.textContent='@keyframes growUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}';
+document.head.appendChild(style2);
+
+// Override showScreen to also run initMenu
+const _origShow = showScreen;
+window.showScreen = function(id) {
+  _origShow(id);
+  if(id==='menuScreen' && currentGrade) initMenu();
+};
+
+initGrades();
+</script>
+</body>
+</html>
